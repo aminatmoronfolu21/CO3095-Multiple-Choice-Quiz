@@ -42,14 +42,18 @@ def validate_question(question):
 
 
 
+
 def add_question(question, file_path="questions.json"):
     validate_question(question)
+
     with open(file_path, "r", encoding="utf-8") as file:
         questions_bank = json.load(file)
 
+    for existing_question in questions_bank:
+        if existing_question["id"] == question["id"]:
+            raise ValueError("A question with this ID already exists.")
 
     questions_bank.append(question)
-
 
     with open(file_path, "w", encoding="utf-8") as file:
         json.dump(questions_bank, file, indent=4)

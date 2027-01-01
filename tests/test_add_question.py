@@ -89,3 +89,12 @@ class TestAddQuestion(unittest.TestCase):
                     add_question(invalid_question, str(self.file_path))
 
                 self.assertEqual(self.saved_questions(), [])
+
+
+    def test_reject_duplicate_id(self):
+        add_question(self.question, str(self.file_path))
+
+        with self.assertRaises(ValueError):
+            add_question(self.question, str(self.file_path))
+
+        self.assertEqual(self.saved_questions(), [self.question])
