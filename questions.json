@@ -1,0 +1,28 @@
+[
+    {
+        "id": "Q001",
+        "text": "What is 2 + 2?",
+        "options": {
+            "A": "3",
+            "B": "4",
+            "C": "5",
+            "D": "6"
+        },
+        "correct_answer": "B",
+        "category": "Maths",
+        "difficulty": "Easy"
+    },
+    {
+        "id": "Q002",
+        "text": "Which planet is known as the Red Planet?",
+        "options": {
+            "A": "Venus",
+            "B": "Mars",
+            "C": "Jupiter",
+            "D": "Saturn"
+        },
+        "correct_answer": "B",
+        "category": "Science",
+        "difficulty": "Easy"
+    }
+]
