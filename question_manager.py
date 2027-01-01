@@ -54,6 +54,34 @@ def load_questions(path="questions.json"):
     return questions
 
 
+def filter_questions(questions, category=None, difficulty=None):
+    categories = ["Maths", "Science", "General Knowledge"]
+    difficulties = ["Easy", "Medium", "Hard"]
+
+    if not isinstance(questions, list):
+        raise ValueError("Questions must be a list.")
+
+    if category is not None and category not in categories:
+        raise ValueError("Invalid category filter.")
+
+    if difficulty is not None and difficulty not in difficulties:
+        raise ValueError("Invalid difficulty filter.")
+
+    filtered = []
+
+    for question in questions:
+        if category is not None and question["category"] != category:
+            continue
+
+        if difficulty is not None and question["difficulty"] != difficulty:
+            continue
+
+        filtered.append(question)
+
+    return filtered
+
+
+
 
 
 
