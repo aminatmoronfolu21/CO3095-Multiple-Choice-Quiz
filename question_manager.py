@@ -2,7 +2,48 @@
 import json
 
 
+def validate_question(question):
+    if not isinstance(question, dict):
+        raise ValueError("Question must be a dictionary.")
+
+    required_fields = [
+        "id", "text", "options", "correct_answer",
+        "category", "difficulty"
+    ]
+
+    for field in required_fields:
+        if field not in question:
+            raise ValueError(f"Missing required field: {field}")
+
+    if not isinstance(question["id"], str) or not question["id"].strip():
+        raise ValueError("Question ID cannot be empty.")
+
+    if not isinstance(question["text"], str) or not question["text"].strip():
+        raise ValueError("Question text cannot be empty.")
+
+    options = question["options"]
+
+    if not isinstance(options, dict) or set(options.keys()) != {"A", "B", "C", "D"}:
+        raise ValueError("A question must have options A, B, C and D.")
+
+    if any(not isinstance(answer, str) or not answer.strip() for answer in options.values()):
+        raise ValueError("All four answer options must contain text.")
+
+    if question["correct_answer"] not in options:
+        raise ValueError("Correct answer must be A, B, C or D.")
+
+    if question["category"] not in ["Maths", "Science", "General Knowledge"]:
+        raise ValueError("Invalid question category.")
+
+    if question["difficulty"] not in ["Easy", "Medium", "Hard"]:
+        raise ValueError("Invalid difficulty level.")
+
+    return True
+
+
+
 def add_question(question, file_path="questions.json"):
+    validate_question(question)
     with open(file_path, "r", encoding="utf-8") as file:
         questions_bank = json.load(file)
 
