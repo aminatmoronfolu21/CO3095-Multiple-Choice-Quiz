@@ -41,6 +41,20 @@ def validate_question(question):
     return True
 
 
+def load_questions(path="questions.json"):
+    with open(path, "r", encoding="utf-8") as file:
+        questions = json.load(file)
+
+    if not isinstance(questions, list):
+        raise ValueError("Question bank must contain a list.")
+
+    for question in questions:
+        validate_question(question)
+
+    return questions
+
+
+
 
 
 def add_question(question, file_path="questions.json"):
