@@ -412,3 +412,423 @@ py -m coverage report --data-file=.coverage.final -m
 
 These results were verified after reorganising
 the testing packages.
+
+
+---
+
+# Additional Symbolic Execution Trees
+
+The following trees model the main decisions in the
+remaining functions. Repeated loop iterations are
+summarised rather than expanded individually.
+
+## Function 2: filter_questions() - Execution Tree
+
+Symbols:
+L = Input is a list
+C = Category filter is valid
+D = Difficulty filter is valid
+M = Current question matches category
+H = Current question matches difficulty
+
+Start
+|
++-- L false --> ValueError
+|
++-- L true
+    |
+    +-- C false --> ValueError
+    |
+    +-- C true
+        |
+        +-- D false --> ValueError
+        |
+        +-- D true
+            |
+            +-- For each question
+                |
+                +-- M false --> Skip question
+                |
+                +-- M true
+                    |
+                    +-- H false --> Skip question
+                    |
+                    +-- H true --> Include question
+            |
+            +-- Return filtered list
+
+When a filter is not supplied, its matching condition
+is treated as true. The loop repeats until all
+questions have been examined.
+
+## Function 3: add_question() - Execution Tree
+
+Symbols:
+V = Question passes validation
+U = Question ID is unique
+
+Start
+|
++-- Validate question
+    |
+    +-- V false --> ValueError
+    |
+    +-- V true
+        |
+        +-- Load existing questions
+            |
+            +-- U false --> ValueError
+            |
+            +-- U true
+                |
+                +-- Append question
+                |
+                +-- Save JSON file
+                |
+                +-- Return added question
+
+Main path conditions:
+
+A1 = NOT V
+A2 = V AND NOT U
+A3 = V AND U
+
+Example values:
+
+A2: ID Q001 already exists.
+A3: ID Q002 does not already exist.
+
+## Function 4: load_questions() - Execution Tree
+
+Symbols:
+L = Loaded JSON data is a list
+V = Current question passes validation
+
+Start
+|
++-- Read JSON data
+    |
+    +-- L false --> ValueError
+    |
+    +-- L true
+        |
+        +-- For each question
+            |
+            +-- V false --> ValueError
+            |
+            +-- V true --> Continue checking
+        |
+        +-- Return validated list
+
+Main path conditions:
+
+L1 = NOT L
+L2 = L AND at least one NOT V
+L3 = L AND every question satisfies V
+
+An empty list follows L3 because there are no invalid
+questions to reject.
+
+Example values:
+
+L1: JSON contains a dictionary instead of a list.
+L3: JSON contains a list of valid questions.
+
+## Function 5: edit_question() - Execution Tree
+
+Symbols:
+V = Updated question passes validation
+I = Updated question ID matches the target ID
+F = Target question ID is found
+
+Start
+|
++-- V false --> ValueError
+|
++-- V true
+    |
+    +-- I false --> ValueError
+    |
+    +-- I true
+        |
+        +-- Load question bank
+        |
+        +-- Search for target ID
+            |
+            +-- F false --> ValueError
+            |
+            +-- F true
+                |
+                +-- Replace question
+                |
+                +-- Save updated JSON
+                |
+                +-- Return updated question
+
+Main path conditions:
+
+E1 = NOT V
+E2 = V AND NOT I
+E3 = V AND I AND NOT F
+E4 = V AND I AND F
+
+Example values:
+
+E3: Attempt to edit Q999 when it does not exist.
+E4: Update the text of an existing Q001.
+
+## Function 6: delete_question() - Execution Tree
+
+Symbol:
+F = Target question ID is found
+
+Start
+|
++-- Load question bank
+|
++-- Search for target ID
+    |
+    +-- F false --> ValueError
+    |
+    +-- F true
+        |
+        +-- Remove question
+        |
+        +-- Save updated JSON
+        |
+        +-- Return deleted question
+
+Main path conditions:
+
+D1 = F
+D2 = NOT F
+
+Example values:
+
+D1: Delete an existing Q001.
+D2: Attempt to delete missing Q999.
+
+## Function 7: get_question_stats() - Execution Tree
+
+Symbols:
+L = Input is a list
+V = Current question passes validation
+
+Start
+|
++-- L false --> ValueError
+|
++-- L true
+    |
+    +-- Initialise counters
+    |
+    +-- For each question
+        |
+        +-- V false --> ValueError
+        |
+        +-- V true
+            |
+            +-- Increase total count
+            |
+            +-- Increase category count
+            |
+            +-- Increase difficulty count
+    |
+    +-- Return statistics dictionary
+
+Main path conditions:
+
+S1 = NOT L
+S2 = L AND at least one NOT V
+S3 = L AND empty list
+S4 = L AND non-empty list AND all V
+
+Example values:
+
+S3: No questions produces zero counts.
+S4: One valid Maths question increases the
+total and Maths counters to one.
+
+## Limitations of the Simplified Trees
+
+These trees represent the main validation, search
+and filtering decisions.
+
+Additional paths may arise from individual validation
+conditions, loop iterations, file operations and
+short-circuit evaluation. The exact conditions must
+be checked against the implementation.
+
+The symbolic-guided tests use manually selected
+concrete values. No automated constraint solver
+was used.
+
+
+---
+
+# Symbolic Path-to-Test Evidence
+
+The following table connects the symbolic path conditions
+to the concrete inputs used in the symbolic-guided tests.
+
+Testing framework: Python unittest
+
+## Executed Symbolic Paths
+
+| Function | Path | Concrete test input | Actual outcome | Status |
+|---|---|---|---|---|
+| validate_question() | P10 | Complete valid question | Returned True | PASS |
+| validate_question() | P4 | Question text changed to an empty string | Raised ValueError | PASS |
+| validate_question() | P8 | Category changed to History | Raised ValueError | PASS |
+| filter_questions() | P6 | Q001 matches Maths category | Q001 included | PASS |
+| filter_questions() | P4 | Science question with Maths filter | Question skipped | PASS |
+| filter_questions() | P5 | Maths question with Hard difficulty filter | Question skipped | PASS |
+| filter_questions() | P2 | Category set to History | Raised ValueError | PASS |
+| add_question() | A3 | Add Q001 to an empty question bank | Question added | PASS |
+| add_question() | A2 | Add Q001 again | Raised ValueError | PASS |
+| load_questions() | L3 | JSON list containing valid Q001 | Returned question list | PASS |
+| load_questions() | L1 | JSON dictionary instead of list | Raised ValueError | PASS |
+| edit_question() | E4 | Update existing Q001 | Updated question returned | PASS |
+| edit_question() | E3 | Edit missing Q999 | Raised ValueError | PASS |
+| delete_question() | D1 | Delete existing Q001 | Question removed | PASS |
+| delete_question() | D2 | Delete missing Q999 | Raised ValueError | PASS |
+| get_question_stats() | S4 | One valid Maths question | Correct counts returned | PASS |
+| get_question_stats() | S2 | Question with difficulty Extreme | Raised ValueError | PASS |
+
+## Test Methods Used
+
+The execution evidence comes from:
+
+- test_concolic.py
+- test_symbolic_guided_paths.py
+
+These files are located in:
+
+249051418/test/whitebox/concolic/
+
+The nine test methods in this package passed when
+executed using Python unittest.
+
+## Interpretation
+
+The tests demonstrate how different concrete inputs
+follow different symbolic paths through the functions.
+
+For example, add_question() accepts a question with a
+unique ID but rejects the same question when that ID
+already exists.
+
+Likewise, edit_question() successfully updates an
+existing question but raises ValueError when the
+requested question cannot be found.
+
+Multiple symbolic paths can be exercised within one
+test method, so the number of table rows is greater
+than the number of test methods.
+
+## Limitations and Remaining Paths
+
+Not every symbolic path is individually demonstrated
+by the concolic-style test package.
+
+Examples of paths requiring further individual
+verification include:
+
+- Invalid input types and other validation failures
+  in validate_question().
+- Invalid difficulty and non-list input in
+  filter_questions().
+- Invalid questions passed to add_question().
+- Invalid saved questions and empty lists in
+  load_questions().
+- Invalid updates and mismatched IDs in
+  edit_question().
+- Non-list input and empty banks in
+  get_question_stats().
+
+Some of these conditions are tested elsewhere in the
+functionality test suite, but this does not make them
+separate concolic-style executions.
+
+The symbolic-guided tests were manually designed.
+They do not use an automated constraint solver.
+
+The full combined test suite separately achieved 100%
+coverage of question_manager.py. This is a coverage
+measurement rather than proof that every possible
+execution path has been tested.
+
+
+---
+
+## Updated Symbolic-Guided Testing Results
+
+Following additional symbolic path testing, six new
+test methods were added to the concolic-style package.
+
+Testing tool: Python unittest
+
+Test file:
+249051418/test/whitebox/concolic/test_remaining_symbolic_paths.py
+
+### Additional Symbolic Paths Tested
+
+| Function | Symbolic path | Concrete input | Actual result | Status |
+|---|---|---|---|---|
+| validate_question() | P1 | Input is a list instead of a dictionary | ValueError | PASS |
+| validate_question() | P2 | Question is missing the options field | ValueError | PASS |
+| filter_questions() | P1 | Input is a string instead of a list | ValueError | PASS |
+| filter_questions() | P3 | Difficulty is Extreme | ValueError | PASS |
+| add_question() | A1 | Question contains empty text | ValueError | PASS |
+| load_questions() | L3 | Empty JSON list | Returned empty list | PASS |
+| load_questions() | L2 | Saved question has invalid category | ValueError | PASS |
+| edit_question() | E1 | Updated question contains empty text | ValueError | PASS |
+| edit_question() | E2 | Updated question ID differs from target | ValueError | PASS |
+| get_question_stats() | S1 | Input is a string | ValueError | PASS |
+| get_question_stats() | S3 | Empty question list | Returned zero total | PASS |
+
+### Final Test Execution Summary
+
+| Testing approach | Methods passed |
+|---|---:|
+| Functionality testing | 20 |
+| Equivalence partitioning | 2 |
+| Random-based testing | 2 |
+| Branch-focused testing | 2 |
+| Symbolic-guided / concolic-style testing | 15 |
+| Total | 41 |
+
+### Combined Coverage Results
+
+Source file: question_manager.py
+
+- Total statements: 92
+- Missed statements: 0
+- Branches measured: 54
+- Partial branches: 0
+- Combined coverage: 100%
+
+All 41 automated test methods passed.
+
+### Interpretation
+
+The additional tests explore validation failures,
+incorrect input types, missing question information,
+and empty question banks.
+
+Several symbolic conditions are tested within a
+single test method. Therefore, the number of symbolic
+paths listed is greater than the six additional
+test methods.
+
+The test cases were manually selected through symbolic
+reasoning and executed with Python unittest.
+
+This provides concrete execution evidence for the
+symbolic paths, but does not represent automated
+concolic constraint solving.
+
+The 100% combined coverage result confirms that all
+measured statements and branches were exercised.
+It does not prove that every possible program path
+has been tested.
