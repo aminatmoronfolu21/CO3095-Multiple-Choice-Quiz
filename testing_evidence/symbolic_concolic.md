@@ -832,3 +832,75 @@ The 100% combined coverage result confirms that all
 measured statements and branches were exercised.
 It does not prove that every possible program path
 has been tested.
+
+
+---
+
+# Final Verified Testing Results
+
+## Automated Test Execution
+
+All automated tests were executed using Python's unittest
+framework in PyCharm.
+
+| Testing technique | Tests passed | Combined coverage |
+|---|---:|---:|
+| Equivalence partitioning | 10 | 99% |
+| Random-based testing | 6 | 95% |
+| Branch-focused white-box testing | 9 | 99% |
+| Symbolic-guided / concolic-style testing | 15 | 93% |
+| Original functionality tests | 20 | Not measured separately here |
+| **Total** | **60** | **100% overall** |
+
+All 60 test methods passed successfully.
+
+## Final Combined Coverage
+
+Coverage was measured against question_manager.py
+using coverage.py with branch measurement enabled.
+
+| Measurement | Result |
+|---|---:|
+| Statements | 92 |
+| Missed statements | 0 |
+| Branches measured | 54 |
+| Partially covered branches | 0 |
+| Combined coverage | 100% |
+
+## Interpretation
+
+The four individual testing techniques achieved coverage
+results of 99%, 95%, 99% and 93%.
+
+These percentages represent combined statement-and-branch
+coverage of question_manager.py, rather than branch-only
+coverage.
+
+The average reported coverage across the four individual
+techniques was 96.5%.
+
+The full suite achieved 100% combined coverage, showing
+that all measured statements and branches were exercised.
+
+However, full coverage does not guarantee that every
+possible execution path or defect has been identified.
+
+## Symbolic and Concolic Testing Limitations
+
+The symbolic-guided tests were designed by analysing
+conditions and selecting concrete inputs to exercise
+different execution paths.
+
+The testing was performed manually using Python unittest.
+No automated symbolic constraint solver was used.
+
+This approach provides evidence of path exploration,
+but should not be described as automated concolic execution.
+
+## Historical Results
+
+Earlier sections of this document record intermediate
+testing milestones of 29, 35 and 41 test methods.
+
+Those results have been superseded by the final verified
+result of 60 passing tests and 100% combined coverage.
