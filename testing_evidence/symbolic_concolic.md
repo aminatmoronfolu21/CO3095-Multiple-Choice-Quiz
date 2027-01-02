@@ -362,3 +362,53 @@ percentages are lower than the full test suite.
 The concolic-style tests were manually designed using
 symbolic path reasoning. They do not represent
 automated constraint solving.
+
+
+## Running the Tests After Package Reorganisation
+
+The testing packages are organised under student
+ID 249051418. The original functionality tests
+remain in the tests directory.
+
+### Run Functionality Tests
+
+py -m unittest discover -s tests -v
+
+Expected result: 20 test methods passed.
+
+### Run Black-Box Tests
+
+py -m unittest discover -s 249051418/test/blackbox -v
+
+Expected result: 4 test methods passed.
+
+### Run White-Box Tests
+
+py -m unittest discover -s 249051418/test/whitebox -v
+
+Expected result: 11 test methods passed.
+
+### Measure Combined Coverage
+
+Run the following commands from the project root:
+
+py -m coverage run --branch --source=question_manager --data-file=.coverage.final -m unittest discover -s tests -v
+
+py -m coverage run --append --branch --source=question_manager --data-file=.coverage.final -m unittest discover -s 249051418/test -v
+
+py -m coverage report --data-file=.coverage.final -m
+
+### Verified Results
+
+- Functionality tests: 20 passed
+- Black-box tests: 4 passed
+- White-box tests: 11 passed
+- Total test methods: 35 passed
+- Statements measured: 92
+- Missed statements: 0
+- Branches measured: 54
+- Partial branches: 0
+- Combined statement and branch coverage: 100%
+
+These results were verified after reorganising
+the testing packages.
