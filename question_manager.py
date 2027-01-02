@@ -138,3 +138,34 @@ def delete_question(question_id, file_path="questions.json"):
     raise ValueError("Question ID not found.")
 
 
+
+def get_question_stats(questions):
+    if not isinstance(questions, list):
+        raise ValueError("Questions must be a list.")
+
+    stats = {
+        "total": len(questions),
+        "by_category": {
+            "Maths": 0,
+            "Science": 0,
+            "General Knowledge": 0
+        },
+        "by_difficulty": {
+            "Easy": 0,
+            "Medium": 0,
+            "Hard": 0
+        }
+    }
+
+    for question in questions:
+        validate_question(question)
+
+        category = question["category"]
+        difficulty = question["difficulty"]
+
+        stats["by_category"][category] += 1
+        stats["by_difficulty"][difficulty] += 1
+
+    return stats
+
+

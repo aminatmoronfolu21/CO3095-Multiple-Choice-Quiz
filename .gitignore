@@ -225,3 +225,6 @@ __marimo__/
 .idea/
 try_us01.py
 __pycache__/
+
+.coverage
+htmlcov/
