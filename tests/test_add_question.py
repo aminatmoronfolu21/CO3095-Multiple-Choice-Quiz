@@ -98,3 +98,10 @@ class TestAddQuestion(unittest.TestCase):
             add_question(self.question, str(self.file_path))
 
         self.assertEqual(self.saved_questions(), [self.question])
+
+
+    def test_reject_non_dictionary_question(self):
+        with self.assertRaises(ValueError):
+            add_question("not a dictionary", str(self.file_path))
+
+        self.assertEqual(self.saved_questions(), [])
