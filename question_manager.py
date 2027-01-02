@@ -41,9 +41,21 @@ def validate_question(question):
     return True
 
 
+
 def load_questions(path="questions.json"):
-    with open(path, "r", encoding="utf-8") as file:
-        questions = json.load(file)
+    try:
+        with open(path, "r", encoding="utf-8") as file:
+            questions = json.load(file)
+
+    except FileNotFoundError:
+        # A missing question bank is treated as an empty bank.
+        return []
+
+    except json.JSONDecodeError as error:
+        # Reject corrupted or incorrectly formatted JSON.
+        raise ValueError(
+            "Invalid JSON format in question bank."
+        ) from error
 
     if not isinstance(questions, list):
         raise ValueError("Question bank must contain a list.")
@@ -52,6 +64,7 @@ def load_questions(path="questions.json"):
         validate_question(question)
 
     return questions
+
 
 
 def filter_questions(questions, category=None, difficulty=None):
@@ -123,11 +136,32 @@ def edit_question(question_id, updated_question, file_path="questions.json"):
     raise ValueError("Question ID not found.")
 
 
-def delete_question(question_id, file_path="questions.json"):
+
+def delete_question(
+    question_id,
+    file_path="questions.json",
+    require_confirmation=False
+):
     questions = load_questions(file_path)
 
     for index, question in enumerate(questions):
         if question["id"] == question_id:
+
+            if require_confirmation:
+                # Display the question before asking for confirmation.
+                print("Question selected for deletion:")
+                print(f"ID: {question['id']}")
+                print(f"Question: {question['text']}")
+
+                answer = input(
+                    "Are you sure you want to delete this question? "
+                    "(yes/no): "
+                ).strip().lower()
+
+                if answer not in ("yes", "y"):
+                    print("Deletion cancelled.")
+                    return None
+
             removed_question = questions.pop(index)
 
             with open(file_path, "w", encoding="utf-8") as file:
@@ -136,7 +170,6 @@ def delete_question(question_id, file_path="questions.json"):
             return removed_question
 
     raise ValueError("Question ID not found.")
-
 
 
 def get_question_stats(questions):
