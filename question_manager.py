@@ -101,3 +101,40 @@ def add_question(question, file_path="questions.json"):
         json.dump(questions_bank, file, indent=4)
 
     return question
+
+
+def edit_question(question_id, updated_question, file_path="questions.json"):
+    validate_question(updated_question)
+
+    if updated_question["id"] != question_id:
+        raise ValueError("Question ID cannot be changed.")
+
+    questions = load_questions(file_path)
+
+    for index, question in enumerate(questions):
+        if question["id"] == question_id:
+            questions[index] = updated_question
+
+            with open(file_path, "w", encoding="utf-8") as file:
+                json.dump(questions, file, indent=4)
+
+            return updated_question
+
+    raise ValueError("Question ID not found.")
+
+
+def delete_question(question_id, file_path="questions.json"):
+    questions = load_questions(file_path)
+
+    for index, question in enumerate(questions):
+        if question["id"] == question_id:
+            removed_question = questions.pop(index)
+
+            with open(file_path, "w", encoding="utf-8") as file:
+                json.dump(questions, file, indent=4)
+
+            return removed_question
+
+    raise ValueError("Question ID not found.")
+
+
