@@ -335,3 +335,30 @@ These tests use concrete inputs selected through manual
 reasoning about the program's decision paths. They
 provide execution evidence but do not constitute
 automated symbolic or concolic constraint solving.
+
+
+## Testing Coverage Results
+
+Coverage tool: coverage.py
+Test framework: Python unittest
+Source file: question_manager.py
+
+| Testing approach | Test methods | Combined coverage |
+|---|---:|---:|
+| Full automated test suite | 35 | 100% previously measured |
+| Random-based black-box testing | 2 | 30% |
+| Branch-focused white-box testing | 2 | 25% |
+| Symbolic-guided / concolic-style testing | 9 | 85% |
+
+### Coverage Interpretation
+
+The coverage percentages are measured against the
+entire question_manager.py file.
+
+The individual suites cover different functions and
+decision paths, which explains why their coverage
+percentages are lower than the full test suite.
+
+The concolic-style tests were manually designed using
+symbolic path reasoning. They do not represent
+automated constraint solving.
